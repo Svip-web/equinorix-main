@@ -1,0 +1,86 @@
+/* Natural line wrapping for every heading; no editorial hard breaks. */
+h1, h2, h3 { text-wrap: balance; }
+@media (min-width: 1024px) {
+  .first .first__content { width: 54%; max-width: none; }
+  .first .first__title, .first .first__text { width: 100%; max-width: 100%; }
+}
+
+/* Shared type levels. Hero, navigation and UI controls keep their own roles. */
+:root {
+  --eq-section-title-size: 64px;
+  --eq-section-title-leading: 1.15;
+  --eq-service-title-size: 28px;
+  --eq-service-title-leading: 38px;
+  --eq-body-size: 20px;
+  --eq-body-leading: 1.6;
+  --eq-service-card-min: 337px;
+}
+
+.title,
+.services .services__title,
+.form .form__title,
+.form .form__success .title,
+.founder-message .founder-message__copy .title {
+  font-size: var(--eq-section-title-size);
+  line-height: var(--eq-section-title-leading);
+}
+
+.services .services__item-title {
+  font-size: var(--eq-service-title-size);
+  line-height: var(--eq-service-title-leading);
+}
+
+.services .services__text,
+.services .services__item-text,
+.form .form__text,
+.form .form__success .text,
+.founder-message .founder-message__intro,
+.about .about__list > ul > li,
+.footer .footer__text {
+  font-size: var(--eq-body-size);
+  line-height: var(--eq-body-leading);
+}
+
+/* Longer copy may grow a card; retain the original height as its minimum. */
+.services .services__item {
+  height: auto;
+  min-height: var(--eq-service-card-min);
+}
+
+@media (min-width: 768px) {
+  .services .services__list > .services__column {
+    display: flex;
+    min-width: 0;
+  }
+
+  .services .services__item {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1419px) {
+  :root {
+    --eq-section-title-size: 54px;
+    --eq-service-title-size: 24px;
+    --eq-service-title-leading: 32px;
+    --eq-body-size: 18px;
+    --eq-service-card-min: 275px;
+  }
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --eq-service-card-min: 255px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --eq-section-title-size: 24px;
+    --eq-service-title-size: 16px;
+    --eq-service-title-leading: 24px;
+    --eq-body-size: 16px;
+    --eq-service-card-min: 0px;
+  }
+}

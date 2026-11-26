@@ -1,0 +1,43 @@
+/* Card 07 uses the original responsive column widths and its full text. */
+.services .services__column:nth-child(7) .services__item {
+  height: auto;
+  min-height: 0;
+}
+
+.services .services__list > .services__column:nth-child(6) {
+  margin-right: 0;
+}
+
+@media (min-width: 1240px) {
+  /* Keep 01–03 and the CTA above a complete second row of 04–07. */
+  .services .services__list > .services__column:nth-child(4) {
+    margin-left: 0;
+  }
+
+}
+
+@media (min-width: 768px) {
+  .services .services__list > .services__column:nth-child(n+4):nth-child(-n+7) {
+    display: flex;
+    min-width: 0;
+  }
+
+  .services .services__column:nth-child(n+4):nth-child(-n+7) .services__item {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    min-height: 337px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1419px) {
+  .services .services__column:nth-child(n+4):nth-child(-n+7) .services__item {
+    min-height: 275px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .services .services__column:nth-child(n+4):nth-child(-n+7) .services__item {
+    min-height: 255px;
+  }
+}
