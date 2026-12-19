@@ -101,12 +101,33 @@
     cookies: [u.cookiePolicyTitle, u.cookiePolicyText],
     legal: [u.legalTitle, u.legalText]
   };
+  function renderPolicyText(text) {
+    const body = $('#policy-text');
+    body.replaceChildren();
+    const links = /https:\/\/[^\s]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+    let offset = 0;
+    for (const match of text.matchAll(links)) {
+      const label = match[0].replace(/[.,;:!?)]+$/, '');
+      body.append(document.createTextNode(text.slice(offset, match.index)));
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = label.startsWith('https://') ? label : 'mailto:' + label;
+      if (label.startsWith('https://')) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      body.append(link, document.createTextNode(match[0].slice(label.length)));
+      offset = match.index + match[0].length;
+    }
+    body.append(document.createTextNode(text.slice(offset)));
+  }
   document.querySelectorAll('[data-policy]').forEach(button => button.addEventListener('click', () => {
     const policy = policies[button.dataset.policy];
     if (!policy?.[1]?.trim() || !policyDialog) return;
     $('#policy-title').textContent = policy[0];
-    $('#policy-text').textContent = policy[1];
+    renderPolicyText(policy[1]);
     if (!policyDialog.open) policyDialog.showModal();
+    policyDialog.scrollTop = 0;
   }));
   $('#close-policy')?.addEventListener('click', () => policyDialog?.close());
 

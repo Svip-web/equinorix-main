@@ -4,5 +4,5 @@ window.EQUINORIX_CONFIG = {
   contactEndpoint: '/api/contact',
   videos: { es: null, en: null, uk: null, ru: null },
   demoVideo: '/assets/video/equinorix-preview.mp4',
-  social: { linkedin: null, instagram: null }
+  social: { instagram: 'https://www.instagram.com/equinorix/' }
 };
