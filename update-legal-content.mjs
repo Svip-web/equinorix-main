@@ -19,6 +19,7 @@ for (const lang of ['en', 'es', 'uk', 'ru']) {
   html = html.replace(dataPattern, (_, start, old, end) => start + JSON.stringify(data).replaceAll('<', '\\u003c') + end);
   html = html.replace(/(<button\b[^>]*\bdata-policy="(?:legal|privacy|cookies)"[^>]*?)\sdisabled(?=[\s>])/g, '$1');
   if (!html.includes('href="/assets/legal.css"')) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/legal.css"></head>');
+  if (!html.includes('href="/assets/footer-layout.css"')) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/footer-layout.css"></head>');
 
   html = html.replace(/<div class="footer__company">[\s\S]*?<\/address><\/div>/, '');
   const company = `<div class="footer__company"><p>EQUINORIX · NIF B22777809</p><address><span>${escape(u.registeredAddressLabel)}</span> ${escape(address)}</address></div>`;

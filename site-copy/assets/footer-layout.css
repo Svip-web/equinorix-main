@@ -1,0 +1,24 @@
+/* Compact footer typography; preserve its content and existing colors. */
+.footer{padding:40px 0 28px}
+.footer .footer__base{align-items:flex-start;gap:32px}
+.footer .footer__base-column,.footer .footer__base-menu,.footer .footer__base-menu ul{min-width:0}
+.footer .footer__base-menu{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:20px 32px}
+.footer .footer__base-menu ul{display:flex;flex-direction:column;row-gap:8px}
+.footer .footer__base-menu ul,.footer .footer__base-menu li,.footer .footer__base-menu li a{font-size:16px;line-height:1.5}
+.footer .footer__base-menu a{overflow-wrap:anywhere}
+.footer .footer__more{margin-top:28px;padding-top:20px;gap:12px 24px;align-items:center;flex-wrap:wrap}
+.footer .footer__more-text,.footer .footer__more-lang{font-size:14px;line-height:1.5}
+.footer .footer__additional{margin-top:16px;gap:16px 24px;flex-wrap:wrap;align-items:flex-start}
+.footer .footer__legal{font-size:13px;line-height:1.6;gap:8px 16px}
+.footer .footer__social a{font-size:15px;line-height:1.5}
+@media(min-width:768px) and (max-width:1023px){.footer .footer__base-menu{column-gap:24px}}
+@media(max-width:767px){
+ .footer{padding:28px 0}
+ .footer .footer__base{gap:24px}
+ .footer .footer__base-menu{grid-template-columns:minmax(0,1fr);gap:20px}
+ .footer .footer__base-menu ul:first-child{flex-direction:row;flex-wrap:wrap;gap:8px 20px}
+ .footer .footer__base-menu ul,.footer .footer__base-menu li,.footer .footer__base-menu li a{font-size:15px;line-height:1.5}
+ .footer .footer__more{align-items:flex-start;margin-top:24px;padding-top:18px}
+ .footer .footer__more-text,.footer .footer__more-lang{font-size:13px;line-height:1.5}
+ .footer .footer__additional{gap:16px}
+}
