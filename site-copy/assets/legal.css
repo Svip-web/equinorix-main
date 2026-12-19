@@ -1,9 +1,2 @@
-.footer__company{margin-top:24px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-.footer__company p{margin:0 0 4px}
-.footer__company address{font-style:normal}
-.footer__company address span{font-weight:600}
-.form__privacy{margin:18px 0 0;font-size:14px;line-height:1.55}
-.form__privacy button{font:inherit;color:inherit;background:transparent;text-align:left;text-decoration:underline;text-underline-offset:3px}
 #policy-text{overflow-wrap:anywhere}
 .policy-dialog .dialog-close{position:sticky;top:0;float:right;width:32px;height:32px;background:inherit}
-@media(max-width:767px){.footer__company{font-size:13px}.form__privacy{font-size:13px}}
