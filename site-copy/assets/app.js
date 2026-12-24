@@ -131,60 +131,172 @@
   }));
   $('#close-policy')?.addEventListener('click', () => policyDialog?.close());
 
-  const form = $('#contact-form');
-  const fields = $('#form-fields');
-  const formResult = $('#form-result');
-  const submit = form?.querySelector('[type="submit"]');
-  let submitting = false;
-  $('#return-form')?.addEventListener('click', () => {
-    formResult.hidden = true;
-    fields.hidden = false;
-    form.elements.namedItem('name')?.focus();
-  });
-  form?.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (submitting || !form.reportValidity()) return;
-    const fieldsHeight = Math.ceil(fields.getBoundingClientRect().height);
-    submitting = true;
-    submit.disabled = true;
-    submit.textContent = t.sending;
-    try {
-      const values = Object.fromEntries(new FormData(form).entries());
-      values.language = lang;
-      let response, result;
-      if (config.preview !== false) {
-        result = { success: false, code: 'EMAIL_NOT_CONFIGURED' };
-      } else {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 15000);
-        try {
-          response = await fetch(config.contactEndpoint || '/api/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(values),
-            signal: controller.signal
-          });
-          result = await response.json();
-        } finally { clearTimeout(timer); }
-      }
-      const successful = response?.ok === true && result?.success === true;
-      const pending = result?.code === 'EMAIL_NOT_CONFIGURED';
-      $('#result-title').textContent = successful ? t.successTitle : pending ? u.previewPending : t.errorMessage;
-      $('#result-text').textContent = successful ? t.successText : pending ? '' : t.errorMessage;
-    } catch {
-      $('#result-title').textContent = t.errorMessage;
-      $('#result-text').textContent = t.errorMessage;
-    } finally {
-      $('#result-text').hidden = !$('#result-text').textContent;
-      formResult.style.minHeight = fieldsHeight + 'px';
-      fields.hidden = true;
-      formResult.hidden = false;
-      $('#result-title').focus();
-      submit.disabled = false;
-      submit.textContent = t.submit;
-      submitting = false;
+  function bindContactForm(form, prefix = '') {
+    const fields = form.querySelector('#' + prefix + 'form-fields');
+    const formResult = form.querySelector('#' + prefix + 'form-result');
+    const resultTitle = form.querySelector('#' + prefix + 'result-title');
+    const resultText = form.querySelector('#' + prefix + 'result-text');
+    const returnButton = form.querySelector('#' + prefix + 'return-form');
+    const submit = form.querySelector('[type="submit"]');
+    if (!fields || !formResult || !resultTitle || !resultText || !returnButton || !submit) throw new Error('Incomplete contact form');
+    let submitting = false;
+    function showFields() {
+      if (submitting) return;
+      formResult.hidden = true;
+      fields.hidden = false;
     }
-  });
+    returnButton.addEventListener('click', () => {
+      showFields();
+      form.elements.namedItem('name')?.focus();
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submitting || !form.reportValidity()) return;
+      const ownerDialog = form.closest('dialog');
+      const fieldsHeight = Math.ceil(fields.getBoundingClientRect().height);
+      submitting = true;
+      submit.disabled = true;
+      submit.textContent = t.sending;
+      try {
+        const values = Object.fromEntries(new FormData(form).entries());
+        values.language = lang;
+        let response, result;
+        if (config.preview !== false) {
+          result = { success: false, code: 'EMAIL_NOT_CONFIGURED' };
+        } else {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 15000);
+          try {
+            response = await fetch(config.contactEndpoint || '/api/contact', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify(values),
+              signal: controller.signal
+            });
+            result = await response.json();
+          } finally { clearTimeout(timer); }
+        }
+        const successful = response?.ok === true && result?.success === true;
+        const pending = result?.code === 'EMAIL_NOT_CONFIGURED';
+        resultTitle.textContent = successful ? t.successTitle : pending ? u.previewPending : t.errorMessage;
+        resultText.textContent = successful ? t.successText : pending ? '' : t.errorMessage;
+      } catch {
+        resultTitle.textContent = t.errorMessage;
+        resultText.textContent = t.errorMessage;
+      } finally {
+        resultText.hidden = !resultText.textContent;
+        formResult.style.minHeight = ownerDialog ? '' : fieldsHeight + 'px';
+        fields.hidden = true;
+        formResult.hidden = false;
+        if (!ownerDialog || ownerDialog.open) {
+          resultTitle.focus({ preventScroll: Boolean(ownerDialog) });
+          if (ownerDialog) ownerDialog.scrollTop = 0;
+        }
+        submit.disabled = false;
+        submit.textContent = t.submit;
+        submitting = false;
+      }
+    });
+    return { showFields };
+  }
+
+  const sourceForm = $('#contact-form');
+  if (sourceForm) {
+    bindContactForm(sourceForm);
+    const contactDialog = document.createElement('dialog');
+    contactDialog.id = 'contact-dialog';
+    contactDialog.className = 'contact-dialog';
+    contactDialog.setAttribute('aria-labelledby', 'contact-dialog-title');
+    contactDialog.setAttribute('aria-describedby', 'contact-dialog-intro');
+    const closeContact = document.createElement('button');
+    closeContact.type = 'button';
+    closeContact.id = 'close-contact';
+    closeContact.className = 'dialog-close';
+    closeContact.setAttribute('aria-label', u.close);
+    closeContact.textContent = '×';
+    const title = document.createElement('h2');
+    title.id = 'contact-dialog-title';
+    title.textContent = t.contactTitle;
+    const intro = document.createElement('p');
+    intro.id = 'contact-dialog-intro';
+    intro.textContent = t.contactText;
+    const modalForm = sourceForm.cloneNode(true);
+    const ids = new Map();
+    for (const element of [modalForm, ...modalForm.querySelectorAll('[id]')]) {
+      if (!element.id) continue;
+      const oldId = element.id;
+      element.id = 'modal-' + oldId;
+      ids.set(oldId, element.id);
+    }
+    for (const element of modalForm.querySelectorAll('*')) {
+      for (const attribute of ['for', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns', 'list']) {
+        if (!element.hasAttribute(attribute)) continue;
+        element.setAttribute(attribute, element.getAttribute(attribute).split(/\s+/).map(id => ids.get(id) || id).join(' '));
+      }
+    }
+    contactDialog.append(closeContact, title, intro, modalForm);
+    document.body.append(contactDialog);
+    const modalState = bindContactForm(modalForm, 'modal-');
+    let contactOpener = null;
+    let bodyPadding = null;
+    const triggers = document.querySelectorAll('a[href="#footer"], a[href="#contact"]');
+    for (const trigger of triggers) {
+      trigger.dataset.contactOpen = '';
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.setAttribute('aria-controls', contactDialog.id);
+      trigger.addEventListener('click', event => {
+        event.preventDefault();
+        if (contactDialog.open) return;
+        contactOpener = trigger;
+        closeMenu();
+        modalState.showFields();
+        bodyPadding = { value: document.body.style.getPropertyValue('padding-right'), priority: document.body.style.getPropertyPriority('padding-right') };
+        const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+        if (scrollbarWidth) document.body.style.paddingRight = (parseFloat(getComputedStyle(document.body).paddingRight) + scrollbarWidth) + 'px';
+        document.documentElement.classList.add('contact-modal-open');
+        contactDialog.showModal();
+        modalForm.elements.namedItem('name')?.focus({ preventScroll: true });
+        contactDialog.scrollTop = 0;
+      });
+    }
+    closeContact.addEventListener('click', () => contactDialog.close());
+    contactDialog.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      const controls = [...contactDialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]')]
+        .filter(element => element.tabIndex >= 0 && element.getClientRects().length);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    let startedOnBackdrop = false;
+    function outsideContact(event) {
+      const bounds = contactDialog.getBoundingClientRect();
+      return event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
+    }
+    contactDialog.addEventListener('pointerdown', event => {
+      startedOnBackdrop = event.target === contactDialog && outsideContact(event);
+    });
+    contactDialog.addEventListener('click', event => {
+      if (event.target !== contactDialog) return;
+      if (startedOnBackdrop && outsideContact(event)) contactDialog.close();
+      startedOnBackdrop = false;
+    });
+    contactDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('contact-modal-open');
+      if (bodyPadding?.value) document.body.style.setProperty('padding-right', bodyPadding.value, bodyPadding.priority);
+      else document.body.style.removeProperty('padding-right');
+      bodyPadding = null;
+      const target = contactOpener?.getClientRects().length ? contactOpener : menuButton;
+      target?.focus({ preventScroll: true });
+    });
+  }
+
 
   const videoSection = $('#founder-message');
   const videoMedia = videoSection?.querySelector('.founder-message__media');

@@ -22,6 +22,7 @@ for (const lang of ['en', 'es', 'uk', 'ru']) {
   html = html.replace(/(<button\b[^>]*\bdata-policy="(?:legal|privacy|cookies)"[^>]*?)\sdisabled(?=[\s>])/g, '$1');
   if (!html.includes('href="/assets/legal.css"')) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/legal.css"></head>');
   if (!html.includes('href="/assets/footer-layout.css"')) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/footer-layout.css"></head>');
+  if (!html.includes('href="/assets/contact-modal.css"')) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/contact-modal.css"></head>');
 
   html = html.replace(/<footer\b[\s\S]*?<\/footer>/, renderFooter(lang, data.t, u));
 
